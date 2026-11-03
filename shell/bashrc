@@ -80,10 +80,10 @@ function _path_insert() {
 # ----------------------------- #
 # Python Environment Management #
 # ----------------------------- #
-if [[ -d "${HOME}/src/miniforge3" ]]; then
-	export MAMBA_ROOT_PREFIX="${HOME}/src/miniforge3"
+if [[ -d "${HOME}/.src/miniforge3" ]]; then
+	export MAMBA_ROOT_PREFIX="${HOME}/.src/miniforge3"
 	if [[ -f "${MAMBA_ROOT_PREFIX}/bin/mamba" ]]; then
-		export MAMBA_EXE="${HOME}/src/miniforge3/bin/mamba"
+		export MAMBA_EXE="${HOME}/.src/miniforge3/bin/mamba"
 		if __mamba_setup="$("${MAMBA_EXE}" shell hook --shell bash --root-prefix "${MAMBA_ROOT_PREFIX}" 2>/dev/null)"; then
 			eval "${__mamba_setup}"
 		else
@@ -93,7 +93,7 @@ if [[ -d "${HOME}/src/miniforge3" ]]; then
 	fi
 fi
 
-if [[ -d "${HOME}/src/pyenv" ]]; then
+if [[ -d "${HOME}/.src/pyenv" ]]; then
 	export PYENV_ROOT="${HOME}/.src/pyenv"
 	[[ -d "${PYENV_ROOT}/bin" ]] && _path_insert "${PYENV_ROOT}/bin" && eval "$(pyenv init - bash)"
 fi
