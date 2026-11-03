@@ -11,6 +11,7 @@ exec pulseaudio --start
 input type:touchpad {
 	events disabled_on_external_mouse
 }
+xwayland enable
 
 set $lock ~/.config/sway/lockscreen.sh
 exec swayidle -w \
@@ -33,17 +34,18 @@ set $browser firefox
 set $file_explorer nautilus
 
 for_window {
-	[app_id="^(?!firefox).*$"] opacity 0.88
-	[app_id="wofi"] floating enable
-	[app_id="btop"] floating enable, resize set 1200 840
-	[title="(?:Open|Save) (?:File|Folder|As)"] floating enable, resize set 1000 700
-	[app_id="nmtui"] floating enable, resize set 1000 700
-	[app_id="pavucontrol"] floating enable, resize set 600 420
-	[app_id="blueman-manager"] floating enable, resize set 600 420
-	[app_id="org.gnome.Nautilus"] floating enable, resize set 1000 700
-	[app_id="org.gnome.FileRoller"] floating enable, resize set 600 420
-	[app_id="org.gnome.Calendar"] floating enable, resize set 600 420
-	[title=".*is sharing your screen."] border none
+	[app_id="Alacritty"] opacity 0.88
+	[app_id="com.microsoft.VSCode"] opacity 0.88
+	[app_id="wofi"] floating enable, opacity 0.88
+	[app_id="btop"] floating enable, resize set 1200 840, opacity 0.88
+	[title="(?:Open|Save) (?:File|Folder|As)"] floating enable, resize set 1000 700, opacity 0.88
+	[app_id="nmtui"] floating enable, resize set 1000 700, opacity 0.88
+	[app_id="pavucontrol"] floating enable, resize set 600 420, opacity 0.88
+	[app_id="blueman-manager"] floating enable, resize set 600 420, opacity 0.88
+	[app_id="org.gnome.Nautilus"] floating enable, resize set 1000 700, opacity 0.88
+	[app_id="org.gnome.FileRoller"] floating enable, resize set 600 420, opacity 0.88
+	[app_id="org.gnome.Calendar"] floating enable, resize set 600 420, opacity 0.88
+	[app_id="slack"] opacity 0.88
 	[app_id="firefox"] inhibit_idle focus, move container to workspace 2
 }
 
