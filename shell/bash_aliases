@@ -61,7 +61,7 @@ alias gdf='git diff'                    # [G]it [D]iff [F]ull
 alias gdfc='git diff --cached '         # [G]it [D]iff [F]ull [C]ached
 alias gco='git checkout'                # [G]it [C]heck[o]ut
 alias gp='git push'                     # [G]it [P]ush
-alias gl='git pull'                     # [G]it [P]ull
+alias gl='git pull'                     # [G]it Pu[l]l
 
 # ------------------------------- #
 #      [G]it [M]ain [B]ranch      #
