@@ -163,7 +163,7 @@ if command -v mpstat &>/dev/null && command -v awk &>/dev/null; then
 		if ($i ~ /^%idle$/) print i }
 	}' < <(LC_ALL=C mpstat))"
 
-	function await_cpu_idle() {
+	function await_cpu_usage() {
 		awk -v cpu_idle_column="${_cpu_idle_column}" \
 			-v target="$1" '
 		$cpu_idle_column ~ /^[0-9.]+$/ {
