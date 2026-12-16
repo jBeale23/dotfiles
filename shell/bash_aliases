@@ -155,6 +155,24 @@ if xdg-open --version &>/dev/null; then
 	alias open='xdg-open'
 fi
 
+# ---------------------------------------- #
+# Dispatcher to Detect Low CPU Utilization #
+# ---------------------------------------- #
+if command -v mpstat &>/dev/null && command -v awk &>/dev/null; then
+	_cpu_idle_column="$(awk '{ for (i=NF; i>=1; i--) {
+		if ($i ~ /^%idle$/) print i }
+	}' < <(LC_ALL=C mpstat))"
+
+	function await_cpu_idle() {
+		awk -v cpu_idle_column="${_cpu_idle_column}" \
+			-v target="$1" '
+		$cpu_idle_column ~ /^[0-9.]+$/ {
+		  current = 100 - $cpu_idle_column
+		  if(current <= target) { exit(0); }
+		}' < <(LC_ALL=C mpstat 1)
+	}
+fi
+
 # ----------- #
 # Quick Edits #
 # ----------- #
