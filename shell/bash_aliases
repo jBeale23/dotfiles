@@ -160,6 +160,17 @@ fi
 # ---------------------------------------- #
 if command -v mpstat &>/dev/null && command -v awk &>/dev/null; then
 	function await_cpu_usage() {
+		# Waits until cpu usage falls below a specified threshold, then exits successfully
+		# Parameters:
+		#   $1: A decimal value between 0 and 100, used to specify the target threshold.
+		# Returns:
+		#   0: When the target threshold or lower cpu usage has been reached.
+		#   1: When an invalid target threshold was provided.
+		#   2: When unable to locate the %idle column in mpstat output.
+		#   3: When a dependency is not present.
+		local target
+		local _cpu_idle_column
+
 		target="${1}"
 		if ! awk -v number="${target}" 'END { exit !( number !~ /[^0-9.]/ && number !~ /\..*\./ && number >= 0 && number <= 100) }' /dev/null; then
 			printf "ERROR: Invalid target utilization -- '%s'. Please specify a decimal value between 0 and 100." "${target}"
@@ -170,17 +181,26 @@ if command -v mpstat &>/dev/null && command -v awk &>/dev/null; then
 			if ($i ~ /^%idle$/) print i }
 		}' < <(LC_ALL=C mpstat))"
 
-		if [[ $_cpu_idle_column =~ ^[0-9]+$ ]]; then
+		if [[ ${_cpu_idle_column} =~ ^[0-9]+$ ]]; then
 			awk -v cpu_idle_column="${_cpu_idle_column}" \
 				-v target="${target}" '
 			$cpu_idle_column ~ /^[0-9.]+$/ {
-			  current = 100 - $cpu_idle_column
-			  if(current <= target) { exit(0); }
+				if (100 - $cpu_idle_column <= target) { exit(0); }
 			}' < <(LC_ALL=C mpstat 1)
 		else
 			printf "ERROR: Unable to locate %%idle column in mpstat output.\n" >&2
-			return 1
+			return 2
 		fi
+	}
+else
+	function await_cpu_usage() {
+		if ! command -v mpstat &>/dev/null; then
+			printf "ERROR: Missing dependency: mpstat\n" >&2
+		fi
+		if ! command -v awk &>/dev/null; then
+			printf "ERROR: Missing dependency: awk\n" >&2
+		fi
+		return 3
 	}
 fi
 
