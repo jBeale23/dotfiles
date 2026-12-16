@@ -159,17 +159,28 @@ fi
 # Dispatcher to Detect Low CPU Utilization #
 # ---------------------------------------- #
 if command -v mpstat &>/dev/null && command -v awk &>/dev/null; then
-	_cpu_idle_column="$(awk '{ for (i=NF; i>=1; i--) {
-		if ($i ~ /^%idle$/) print i }
-	}' < <(LC_ALL=C mpstat))"
-
 	function await_cpu_usage() {
-		awk -v cpu_idle_column="${_cpu_idle_column}" \
-			-v target="$1" '
-		$cpu_idle_column ~ /^[0-9.]+$/ {
-		  current = 100 - $cpu_idle_column
-		  if(current <= target) { exit(0); }
-		}' < <(LC_ALL=C mpstat 1)
+		target="${1}"
+		if ! awk -v number="${target}" 'END { exit !( number !~ /[^0-9.]/ && number !~ /\..*\./ && number >= 0 && number <= 100) }' /dev/null; then
+			printf "ERROR: Invalid target utilization -- '%s'. Please specify a decimal value between 0 and 100." "${target}"
+			return 1
+		fi
+
+		_cpu_idle_column="$(awk '{ for (i=NF; i>=1; i--) {
+			if ($i ~ /^%idle$/) print i }
+		}' < <(LC_ALL=C mpstat))"
+
+		if [[ $_cpu_idle_column =~ ^[0-9]+$ ]]; then
+			awk -v cpu_idle_column="${_cpu_idle_column}" \
+				-v target="${target}" '
+			$cpu_idle_column ~ /^[0-9.]+$/ {
+			  current = 100 - $cpu_idle_column
+			  if(current <= target) { exit(0); }
+			}' < <(LC_ALL=C mpstat 1)
+		else
+			printf "ERROR: Unable to locate %%idle column in mpstat output.\n" >&2
+			return 1
+		fi
 	}
 fi
 
